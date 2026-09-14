@@ -8,21 +8,21 @@ vim.opt.clipboard:append("unnamedplus")
 
 -- Mapping shortcuts, e.g. knov = keymap normal, operator pending, visual
 local function kn(a, b, opts)
-    opts = opts or {}
-    vim.keymap.set("n", a, b, opts)
+  opts = opts or {}
+  vim.keymap.set("n", a, b, opts)
 end
 
 local function knov(a, b, opts)
-    opts = opts or {}
-    vim.keymap.set("n", a, b, opts)
-    vim.keymap.set("o", a, b, opts)
-    vim.keymap.set("v", a, b, opts)
+  opts = opts or {}
+  vim.keymap.set("n", a, b, opts)
+  vim.keymap.set("o", a, b, opts)
+  vim.keymap.set("v", a, b, opts)
 end
 
 local function knv(a, b, opts)
-    opts = opts or {}
-    vim.keymap.set("n", a, b, opts)
-    vim.keymap.set("v", a, b, opts)
+  opts = opts or {}
+  vim.keymap.set("n", a, b, opts)
+  vim.keymap.set("v", a, b, opts)
 end
 
 -- FIXME: map issue
@@ -73,73 +73,64 @@ vim.keymap.set("o", "f", "a") -- For {action} Around {text object}
 
 
 if vim.g.vscode then
-    -- VSCode extension is running, don't do nothing, it crashes often enough...
+  -- VSCode extension is running, don't do nothing, it crashes often enough...
 else
-    vim.cmd("set number")
-    vim.cmd("set relativenumber")
+  vim.cmd("set number")
+  vim.cmd("set relativenumber")
 
-    vim.cmd.filetype("on")
-    vim.cmd.filetype("plugin on")
-    vim.cmd.syntax("on")
+  vim.cmd.filetype("on")
+  vim.cmd.filetype("plugin on")
+  vim.cmd.syntax("on")
 
-    -- Disabling this, it messes up formatting by lsp
-    vim.opt.softtabstop = 0
-    vim.opt.shiftwidth = 2
-    vim.opt.expandtab = true
-    vim.opt.scrolloff = 40
-    vim.o.cursorline = true
+  -- Disabling this, it messes up formatting by lsp
+  vim.opt.softtabstop = 0
+  vim.opt.shiftwidth = 2
+  vim.opt.expandtab = true
+  vim.opt.scrolloff = 40
+  vim.o.cursorline = true
 
-    -- NVIM only settings
-    require("config.lazy")
-    require("config.quick-access")
-    require("config.autocommands")
+  -- NVIM only settings
+  require("config.lazy")
+  require("config.quick-access")
+  require("config.autocommands")
 
-    vim.keymap.set("n", "gj",
-        function()
-            vim.diagnostic.jump({
-                count = -1,
-                float = true,
-                severity = { min = vim.diagnostic.severity.WARN }
-            })
-        end)
-    vim.keymap.set("n", "gl",
-        function()
-            vim.diagnostic.jump({
-                count = 1,
-                float = true,
-                severity = { min = vim.diagnostic.severity.WARN }
-            })
-        end)
-    vim.keymap.set("n", "gJ", function() vim.diagnostic.jump({ count = -1, float = true }) end)
-    vim.keymap.set("n", "gL", function() vim.diagnostic.jump({ count = 1, float = true }) end)
-    vim.keymap.set("n", "<leader>rk", vim.diagnostic.open_float)
+  vim.keymap.set("n", "gj",
+    function()
+      vim.diagnostic.jump({
+        count = -1,
+        float = true,
+        severity = { min = vim.diagnostic.severity.WARN }
+      })
+    end)
+  vim.keymap.set("n", "gl",
+    function()
+      vim.diagnostic.jump({
+        count = 1,
+        float = true,
+        severity = { min = vim.diagnostic.severity.WARN }
+      })
+    end)
+  vim.keymap.set("n", "gJ", function() vim.diagnostic.jump({ count = -1, float = true }) end)
+  vim.keymap.set("n", "gL", function() vim.diagnostic.jump({ count = 1, float = true }) end)
+  vim.keymap.set("n", "<leader>rk", vim.diagnostic.open_float)
 
-    vim.keymap.set("n", "gi", vim.lsp.buf.declaration)
-    vim.keymap.set("n", "gi", vim.lsp.buf.definition)
-    vim.keymap.set("n", "<leader>gf", vim.lsp.buf.format)
-    vim.keymap.set("n", "<leader>rr", vim.lsp.buf.rename)
-    vim.keymap.set("n", "<leader>ra", vim.lsp.buf.code_action)
-    vim.keymap.set("n", "S", vim.lsp.buf.hover)
+  vim.keymap.set("n", "gi", vim.lsp.buf.declaration)
+  vim.keymap.set("n", "gi", vim.lsp.buf.definition)
+  vim.keymap.set("n", "<leader>gf", function() require("conform").format() end)
+  vim.keymap.set("n", "<leader>rr", vim.lsp.buf.rename)
+  vim.keymap.set("n", "<leader>ra", vim.lsp.buf.code_action)
+  vim.keymap.set("n", "S", vim.lsp.buf.hover)
 
-    -- NVIM window management
-    -- w{ijkl}: Move to window
-    kn("wi", "<c-w>k")
-    kn("wj", "<c-w>h")
-    kn("wk", "<c-w>j")
-    kn("wl", "<c-w>l")
-    kn("wo", ":vsplit<cr><c-w>l") -- wo: Vertical split window
-    kn("wO", ":split<cr><c-w>j")  -- wO: Horizontal split window
-    kn("wu", "<c-W>w")            -- wu: Move next (bottom/right)
+  -- NVIM window management
+  -- w{ijkl}: Move to window
+  kn("wi", "<c-w>k")
+  kn("wj", "<c-w>h")
+  kn("wk", "<c-w>j")
+  kn("wl", "<c-w>l")
+  kn("wo", ":vsplit<cr><c-w>l")   -- wo: Vertical split window
+  kn("wO", ":split<cr><c-w>j")    -- wO: Horizontal split window
+  kn("wu", "<c-W>w")              -- wu: Move next (bottom/right)
 
-    -- Mappings for Terminal
-    vim.keymap.set("t", "<Esc>", "<C-\\><C-n>") -- Exiting terminal mode
-
-    -- Auto commandes
-    --
-    -- Format on save
-    vim.api.nvim_create_autocmd("BufWritePre", {
-        callback = function()
-            vim.lsp.buf.format({ async = false })
-        end,
-    })
+  -- Mappings for Terminal
+  vim.keymap.set("t", "<Esc>", "<C-\\><C-n>")   -- Exiting terminal mode
 end
