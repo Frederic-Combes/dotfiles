@@ -45,9 +45,11 @@ export DIRENV_LOG_FORMAT=
 ###############################################################################
 # NOTE: neovim ################################################################
 
-if [[ -n $SSH_CONNECTION ]]; then
+if [[ -n $NVIM ]]; then
+  export EDITOR='nvim --server "$NVIM" --remote-wait'
+elif [[ -n $SSH_CONNECTION ]]; then
   export EDITOR='vim'
-else
+else 
   export EDITOR='nvim'
 fi
 
