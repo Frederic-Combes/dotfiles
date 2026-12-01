@@ -24,6 +24,7 @@ return {
           "pyright",
           "ruff",
           "ts_ls",
+          "biome",
         },
       })
     end,
@@ -62,12 +63,37 @@ return {
         },
       }
 
+      local biome = {
+        -- NOTE: biome root is not the repo root but where the config files are
+        root_dir = function(bufnr, on_dir)
+          local filename = vim.api.nvim_buf_get_name(bufnr)
+          local config_files = require("lspconfig.util")
+              .insert_package_json({ "biome.json", "biome.jsonc" }, "biomejs", filename)
+          local config = vim.fs.find(config_files, {
+            path = filename,
+            upward = true,
+            type = "file",
+            limit = 1,
+          })[1]
+          if config then on_dir(vim.fs.dirname(config)) end
+        end,
+      }
+
+      local ts_ls = {
+        -- Formatting for web filetypes belongs to biome or prettier, never ts_ls.
+        on_init = function(client)
+          client.server_capabilities.documentFormattingProvider = false
+          client.server_capabilities.documentRangeFormattingProvider = false
+        end,
+      }
+
       vim.lsp.config["lua_ls"] = vim.tbl_extend('force', base, lua_ls)
       vim.lsp.config["clangd"] = base
       vim.lsp.config["pyright"] = vim.tbl_extend('force', base, pyright)
       vim.lsp.config["ruff"] = base
       vim.lsp.config["glsl_analyzer"] = base
-      vim.lsp.config["ts_ls"] = base
+      vim.lsp.config["ts_ls"] = vim.tbl_extend('force', base, ts_ls)
+      vim.lsp.config["biome"] = vim.tbl_extend('force', base, biome)
 
       vim.lsp.enable("lua_ls")
       vim.lsp.enable("clangd")
@@ -75,6 +101,7 @@ return {
       vim.lsp.enable("ruff")
       vim.lsp.enable("glsl_analyzer")
       vim.lsp.enable("ts_ls")
+      vim.lsp.enable("biome")
     end,
   },
   {
